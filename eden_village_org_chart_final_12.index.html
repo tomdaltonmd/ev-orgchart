@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eden Village of Wilmington — Organizational Chart</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f6f4;color:#222;min-height:100vh}
+header{background:#1a7a4a;color:#fff;padding:18px 32px;display:flex;align-items:center;gap:16px}
+header h1{font-size:20px;font-weight:600}
+header p{font-size:13px;opacity:.8;margin-top:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:14px 32px;background:#fff;border-bottom:1px solid #ddd}
+.leg{display:flex;align-items:center;gap:7px;font-size:13px;color:#444}
+.dot{width:13px;height:13px;border-radius:50%}
+.dot-paid{background:#1a7a4a}.dot-vol{background:#185fa5}.dot-future{background:#b03020}.dot-advisory{background:#6b3fa0}
+.org-area{padding:24px 16px;overflow-x:auto}
+.chart{width:100%;overflow-x:auto;padding-bottom:16px}
+.top-rows{display:flex;flex-direction:column;align-items:center;gap:0}
+.h-row{display:flex;justify-content:center;gap:16px;width:100%}
+.connector-v{width:2px;background:#bbb;height:18px;margin:0 auto}
+.connector-h-wrap{display:flex;align-items:flex-start;justify-content:center;gap:0;width:100%}
+.branch{display:flex;flex-direction:column;align-items:center;min-width:140px;max-width:200px}
+.branch-wide{min-width:200px;max-width:260px}
+.branch-children{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding-top:4px}
+.sub-branch{display:flex;flex-direction:column;align-items:center}
+.child-box{border-radius:8px;padding:7px 10px;cursor:pointer;text-align:center;color:#fff;font-size:11px;min-width:90px;max-width:140px;opacity:.92;transition:opacity .15s,transform .15s}
+.child-box:hover{opacity:1;transform:translateY(-1px)}
+.division-col{display:flex;flex-direction:column;align-items:center;min-width:130px;max-width:190px}
+.division-children{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px;padding:8px 6px;background:rgba(0,0,0,.04);border-radius:8px;border:1px dashed #ccc}
+.box{border-radius:10px;padding:9px 12px;cursor:pointer;transition:opacity .15s,transform .15s,box-shadow .15s;width:100%;text-align:center;border:none;color:#fff;margin-bottom:0}
+.box:hover{opacity:.88;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.box-paid{background:#1a7a4a}.box-vol{background:#185fa5}.box-future{background:#b03020}.box-advisory{background:#6b3fa0}
+.box-title{font-size:12px;font-weight:600;line-height:1.35}
+.box-name{font-size:10px;opacity:.88;margin-top:3px;line-height:1.3}
+.loading{text-align:center;padding:48px;color:#666;font-size:15px}
+.error-msg{text-align:center;padding:32px;color:#b03020;font-size:14px;background:#fff3f3;border-radius:8px;margin:24px auto;max-width:500px}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal{background:#fff;border-radius:14px;max-width:580px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.22)}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 24px 14px;border-bottom:1px solid #eee;gap:12px;position:sticky;top:0;background:#fff;border-radius:14px 14px 0 0;z-index:1}
+.modal-title{font-size:18px;font-weight:600;color:#1a1a1a;line-height:1.3}
+.modal-body{padding:20px 24px 28px}
+.type-badge{display:inline-block;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500;margin-top:6px}
+.badge-paid{background:#e8f5ee;color:#0f5c2e}
+.badge-vol{background:#e6f1fb;color:#0c447c}
+.badge-future{background:#fceaea;color:#7a1f1f}
+.badge-advisory{background:#f0eaf8;color:#4a2080}
+.close-btn{background:none;border:1px solid #ccc;border-radius:8px;padding:5px 14px;cursor:pointer;font-size:13px;color:#555;flex-shrink:0;white-space:nowrap}
+.close-btn:hover{background:#f5f5f5}
+.section{margin-bottom:18px}
+.section-label{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.section-body{font-size:14px;color:#222;line-height:1.65}
+.sheet-link{margin:20px 32px;font-size:13px;color:#555;padding:10px 16px;background:#fff;border-radius:8px;border:1px solid #ddd;display:inline-flex;align-items:center;gap:8px}
+.sheet-link a{color:#1a7a4a;text-decoration:none;font-weight:500}
+.sheet-link a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Eden Village of Wilmington</h1>
+    <p>Organizational Chart — click any position to view its job description</p>
+  </div>
+</header>
+
+<div class="legend">
+  <span class="leg"><span class="dot dot-paid"></span>Paid staff</span>
+  <span class="leg"><span class="dot dot-vol"></span>Volunteer</span>
+</div>
+
+
+<div class="org-area" id="org-area">
+  <div class="loading">Loading job descriptions from Google Sheets…</div>
+</div>
+
+<!-- Modal -->
+<div id="modal-bg" class="modal-bg" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="m-title"></div>
+        <div id="m-badge"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal()">✕ Close</button>
+    </div>
+    <div class="modal-body" id="m-body"></div>
+  </div>
+</div>
+
+<script>
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzPMWHFhne1WR1w0QZUdEs1ig6cshCb-qant3F8E6HQuTAKHIiPfSlGBBdyEBoYMiKT8A/exec';
+
+const typeLabels = {paid:'Paid staff',vol:'Volunteer',future:'Future hire',advisory:'Advisory/legal'};
+const badgeClass = {paid:'badge-paid',vol:'badge-vol',future:'badge-future',advisory:'badge-advisory'};
+const boxClass = {paid:'box-paid',vol:'box-vol',future:'box-future',advisory:'box-advisory'};
+
+let posData = {};
+
+async function loadData(){
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL);
+    if(!resp.ok) throw new Error('Server returned ' + resp.status);
+    const rows = await resp.json();
+    rows.forEach(r=>{ if(r.position_id) posData[r.position_id] = r; });
+    // Override display types for specific positions
+    if(posData['exec_director']) posData['exec_director'].type = 'vol';
+    if(posData['attorney']) posData['attorney'].type = 'paid';
+
+    buildChart();
+  } catch(e){
+    document.getElementById('org-area').innerHTML = `
+      <div class="error-msg">
+        <strong>Could not load job descriptions.</strong><br><br>
+        Check that the Apps Script is deployed and authorized.<br><br>
+        <small>Error: ${e.message}</small>
+      </div>`;
+  }
+}
+
+function box(id){
+  const d = posData[id] || {};
+  const type = d.type || 'vol';
+  const title = d.title || id;
+  const name = d.members_persons || '';
+  return `<button class="box ${boxClass[type]}" onclick="openModal('${id}')">
+    <div class="box-title">${title}</div>
+    ${name ? `<div class="box-name">${name.replace(/;/g,' · ')}</div>` : ''}
+  </button>`;
+}
+
+function box(id){
+  const d = posData[id]||{};
+  const type = d.type||'vol';
+  const title = d.title||id;
+  const name = d.members_persons||'';
+  return `<button class="box ${boxClass[type]}" onclick="openModal('${id}')">
+    <div class="box-title">${title}</div>
+    ${name ? `<div class="box-name">${name.replace(/;/g,' · ')}</div>` : ''}
+  </button>`;
+}
+
+function child(id){
+  const d = posData[id]||{};
+  const type = d.type||'vol';
+  const title = d.title||id;
+  const name = d.members_persons||'';
+  return `<div class="child-box ${boxClass[type]}" onclick="openModal('${id}')">
+    <div class="box-title">${title}</div>
+    ${name ? `<div class="box-name">${name.replace(/;/g,' · ')}</div>` : ''}
+  </div>`;
+}
+
+function divCol(id, childIds=[]){
+  const d = posData[id]||{};
+  const type = d.type||'vol';
+  const title = d.title||id;
+  const name = d.members_persons||'';
+  const childrenHtml = childIds.length
+    ? `<div class="division-children">${childIds.map(c=>child(c)).join('')}</div>`
+    : '';
+  return `<div class="division-col">
+    <button class="box ${boxClass[type]}" onclick="openModal('${id}')">
+      <div class="box-title">${title}</div>
+      ${name ? `<div class="box-name">${name.replace(/;/g,' · ')}</div>` : ''}
+    </button>
+    ${childrenHtml}
+  </div>`;
+}
+
+function buildChart(){
+  const f = posData['founders']||{};
+  const a = posData['attorney']||{};
+  const b = posData['board']||{};
+  const e = posData['exec_director']||{};
+
+  document.getElementById('org-area').innerHTML = `
+  <div class="chart">
+    <div class="top-rows">
+
+      <div class="h-row">
+        <div class="division-col">
+          <button class="box box-vol" onclick="openModal('founders')">
+            <div class="box-title">${f.title||'Tom and Kim Dalton'}</div>
+            ${f.members_persons ? `<div class="box-name">${f.members_persons.replace(/;/g,' · ')}</div>` : ''}
+          </button>
+        </div>
+        <div class="division-col">
+          <button class="box box-paid" onclick="openModal('attorney')">
+            <div class="box-title">${a.title||'Attorney'}</div>
+            <div class="box-name">${(a.members_persons||'Dickson McLean; Will Darrough').replace(/;/g,' · ')}</div>
+          </button>
+        </div>
+      </div>
+      <div class="connector-v"></div>
+
+      <div class="h-row">
+        <div class="division-col" style="max-width:360px">
+          <button class="box box-vol" onclick="openModal('board')">
+            <div class="box-title">${b.title||'Board of Directors'}</div>
+            <div class="box-name">${(b.members_persons||'').replace(/;/g,' · ')}</div>
+          </button>
+        </div>
+      </div>
+      <div class="connector-v"></div>
+
+      <div class="h-row">
+        <div class="division-col" style="max-width:300px">
+          <button class="box box-vol" onclick="openModal('exec_director')">
+            <div class="box-title">${e.title||'Executive Director · Integrator'}</div>
+            <div class="box-name">${(e.members_persons||'Tom Dalton MD (Interim)').replace(/;/g,' · ')}</div>
+          </button>
+        </div>
+      </div>
+      <div class="connector-v"></div>
+
+      <div class="h-row" style="align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:center">
+        ${divCol('dev_officer', ['video_pr'])}
+        ${divCol('finance_director')}
+        ${divCol('facilities', ['maintenance','garden','carolina_cleaning'])}
+        ${divCol('client_services', ['social_workers','interns','medical_teams'])}
+        ${divCol('practice_manager')}
+        ${divCol('community_engagement', ['event_planning','tours','office_staff','community_store','community_meals','weekend_workdays','it_data','salesforce'])}
+      </div>
+
+    </div>
+  </div>`;
+}
+
+function openModal(id){
+  const d = posData[id];
+  if(!d) return;
+  document.getElementById('m-title').textContent = d.title || id;
+  document.getElementById('m-badge').innerHTML = `<span class="type-badge ${badgeClass[d.type]||'badge-vol'}">${typeLabels[d.type]||d.type}</span>`;
+  const body = document.getElementById('m-body');
+  const fields = [
+    ['Summary', d.summary],
+    ['Responsibilities', d.responsibilities],
+    ['Time Commitment', d.time],
+    ['Reporting Structure', d.reporting_structure],
+    ['Team Members / Person', d.members_persons ? d.members_persons.replace(/;/g,' · ') : ''],
+    ['Notes', d.notes],
+  ];
+  body.innerHTML = fields
+    .filter(([,v])=>v&&v.trim())
+    .map(([label,val])=>`
+      <div class="section">
+        <div class="section-label">${label}</div>
+        <div class="section-body">${val}</div>
+      </div>`).join('');
+  document.getElementById('modal-bg').style.display='flex';
+}
+
+function closeModal(){
+  document.getElementById('modal-bg').style.display='none';
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+loadData();
+</script>
+
+<div class="sheet-link" style="margin:32px 32px 24px">
+  📋 Job descriptions are managed in <a href="https://docs.google.com/spreadsheets/d/1ATsxHT3SUlNiQBOxFY2ELcG_b8rU1G0hIL5BFImE3UY/edit" target="_blank">this Google Sheet</a> — edit there and refresh this page to update.
+</div>
+</body>
+</html>
