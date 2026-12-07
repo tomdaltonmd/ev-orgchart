@@ -97,27 +97,313 @@ const typeLabels = {paid:'Paid staff',vol:'Volunteer',future:'Future hire',advis
 const badgeClass = {paid:'badge-paid',vol:'badge-vol',future:'badge-future',advisory:'badge-advisory'};
 const boxClass = {paid:'box-paid',vol:'box-vol',future:'box-future',advisory:'box-advisory'};
 
+// Built-in copy of the org chart data (Dec 2026). The Google Sheet still wins for any
+// position it contains; this fills in positions the Sheet is missing or if it can't be reached.
+const FALLBACK_ROWS = [
+ {
+  "position_id": "founders",
+  "title": "Founders",
+  "type": "vol",
+  "summary": "Visionaries and Founders of Eden Village of Wilmington. Serve as Board Members of the organization.",
+  "responsibilities": "Serve as organizational visionaries and culture-keepers. Support the Board of Directors and Executive Director. Represent Eden Village externally with donors partners and the public. Maintain founding mission alignment across all programs.",
+  "time": "40 hours/week",
+  "reporting_structure": "Board of Directors",
+  "members_persons": "Tom Dalton; Kim Dalton",
+  "notes": ""
+ },
+ {
+  "position_id": "board",
+  "title": "Board of Directors",
+  "type": "vol",
+  "summary": "Governing body of Eden Village of Wilmington, a 501(c)(3) permanent supportive housing nonprofit.",
+  "responsibilities": "Provide governance, fiduciary oversight, and strategic direction. Approve budgets, policies, and major organizational decisions. Support fundraising and community engagement. Ensure mission fidelity.",
+  "time": "Bi-annual board meetings plus committee work",
+  "reporting_structure": "Founders / Community",
+  "members_persons": "Kim Dalton (President) Tom Dalton (Executive Director) Amy Staas (Treasurer); Mackenzie Webber (Secretary); Keith Miller; Drew Houston; Bert Exum; Steve Coggins; Leslie Tinsley; Charlene Vigil; Shawn Hayes",
+  "notes": ""
+ },
+ {
+  "position_id": "exec_director",
+  "title": "Executive Director · Integrator",
+  "type": "vol",
+  "summary": "Senior operational leader of Eden Village of Wilmington. Currently serving in an interim capacity while also holding the Integrator role within the EOS framework.",
+  "responsibilities": "Oversee all programs and operations including EV, REV, EVA, Safe Parking, and Emergency Shelter. Serve as primary liaison between the Board of Directors and staff. Lead organizational strategy, fundraising, financial management, and community partnerships. Implement EOS across the organization.",
+  "time": "Full-time",
+  "reporting_structure": "Board of Directors",
+  "members_persons": "Tom Dalton MD",
+  "notes": ""
+ },
+ {
+  "position_id": "attorney",
+  "title": "Attorney",
+  "type": "paid",
+  "summary": "Legal counsel for Eden Village of Wilmington.",
+  "responsibilities": "Provide legal advice",
+  "time": "2 hours/month",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Dickson McLean; Will Darrough",
+  "notes": ""
+ },
+ {
+  "position_id": "dev_officer",
+  "title": "Development Officer",
+  "type": "vol",
+  "summary": "Future hire responsible for leading fundraising",
+  "responsibilities": "Manage grant applications and reporting. Cultivate and steward individual and institutional donors. Plan and execute fundraising events including The Neighbor's Table. Develop and implement an annual development plan aligned with organizational budget goals.",
+  "time": "Full-time",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Kim Dalton (Interim)",
+  "notes": ""
+ },
+ {
+  "position_id": "finance_director",
+  "title": "Finance, IT and Data Management Director",
+  "type": "paid",
+  "summary": "Contracted CPA responisble for financial oversite.",
+  "responsibilities": "Manage organizational finances, bookkeeping, and financial reporting. Prepare monthly and annual financial statements. Support budget development and monitoring. Coordinate with auditors and board treasurer. Ensure compliance with grant financial requirements. Oversees filing of 990's.",
+  "time": "10 hours/week",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Daniel Fisher",
+  "notes": ""
+ },
+ {
+  "position_id": "office_support",
+  "title": "Office Support Project Manager",
+  "type": "paid",
+  "summary": "Part-time staff member providing office support and assisting the staff with all projects.",
+  "responsibilities": "Assist the staff with all projects. Provide office and administrative support. Track project tasks and follow-up.",
+  "time": "20 hours/week",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Andrea Heppe",
+  "notes": ""
+ },
+ {
+  "position_id": "facilities",
+  "title": "Facilities Management",
+  "type": "paid",
+  "summary": "On site resident responsible for all physical facilities at Eden Village of Wilmington.",
+  "responsibilities": "Manage day-to-day maintenance and upkeep of all Eden Village properties. Supervise maintenance team members. Coordinate contractors and vendors for repairs and improvements. Ensure properties meet safety and habitability standards.",
+  "time": "Full-time",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Sonny Russell",
+  "notes": ""
+ },
+ {
+  "position_id": "maintenance_manager",
+  "title": "Maintenance Manager",
+  "type": "paid",
+  "summary": "Part-time paid maintenance manager who leads and supports the volunteer Maintenance Team.",
+  "responsibilities": "Lead and coordinate the volunteer Maintenance Team. Complete basic repairs and work orders. Replace mini-split units with PTAC units. Handle painting and other maintenance projects.",
+  "time": "Part-time",
+  "reporting_structure": "Facilities Management (Sonny Russell)",
+  "members_persons": "Anthony Asher",
+  "notes": ""
+ },
+ {
+  "position_id": "maintenance",
+  "title": "Maintenance Team",
+  "type": "vol",
+  "summary": "Volunteer group with hands-on maintenance skills responsible for repairs",
+  "responsibilities": "Manages mainenance sheets from the office. Perform routine and emergency maintenance across Eden Village properties. Complete work orders in a timely manner. Maintain tools, equipment, and supplies. Support facilities manager with projects and improvements.",
+  "time": "5 hrs/week for each team member",
+  "reporting_structure": "Maintenance Manager (Anthony Asher)",
+  "members_persons": "Rob; Doug; Fred; Andy; Pete; Rick; Don; Greg",
+  "notes": ""
+ },
+ {
+  "position_id": "garden",
+  "title": "Garden and Grounds",
+  "type": "paid",
+  "summary": "Staff member overseeing garden and grounds maintenance at Eden Village.",
+  "responsibilities": "Maintain landscaping, common areas, and garden spaces. Coordinate volunteer gardening workdays. Support resident engagement in outdoor and garden activities.",
+  "time": "Full-time",
+  "reporting_structure": "Executive Director",
+  "members_persons": "James Moore",
+  "notes": ""
+ },
+ {
+  "position_id": "carolina_cleaning",
+  "title": "Carolina Cleaning Services",
+  "type": "paid",
+  "summary": "Contract cleaning services provider for Eden Village facilities.",
+  "responsibilities": "Provide scheduled cleaning services for common areas, administrative spaces, and facilities. Coordinate with facilities management on cleaning schedules and special needs.",
+  "time": "Contract — scheduled weekly visits",
+  "reporting_structure": "Executive Director/Director of Community Engagement and Operations",
+  "members_persons": "Brandy Sellers (Bob)",
+  "notes": ""
+ },
+ {
+  "position_id": "practice_manager",
+  "title": "Director of Respite Facility (REV) and Peer Support",
+  "type": "paid",
+  "summary": "Staff member responsible for managing all aspects of REV",
+  "responsibilities": "Responsible for managing all aspects of REV including security, food, cleaning, and coordinated services. Provide peer support services to Eden Village residents. Assist with daily living skills, community integration, and connection to resources. Support clinical team initiatives and programming. Model recovery and stability for community members. Manage rent collection at Eden Village and home inspections.",
+  "time": "Full-time",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Sonny Russell",
+  "notes": ""
+ },
+ {
+  "position_id": "client_services",
+  "title": "Client Services Case Management and Outcomes",
+  "type": "paid",
+  "summary": "Licensed clinical social worker leading case management",
+  "responsibilities": "Managing development of all residents and clients",
+  "time": "Full-time",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Mac Sickler LCSW",
+  "notes": ""
+ },
+ {
+  "position_id": "social_workers",
+  "title": "Social Workers Case Management",
+  "type": "vol",
+  "summary": "Social work staff providing direct case management support to Eden Village residents.",
+  "responsibilities": "Provide individual case management services to residents. Assist with benefits enrollment, housing stability, healthcare access, and community resources. Document services and maintain case files. Coordinate with LCSW and clinical team.",
+  "time": "5 hours/week",
+  "reporting_structure": "Client Services / Case Management (Mac Sickler LCSW)",
+  "members_persons": "Jere; Cate; Donna",
+  "notes": ""
+ },
+ {
+  "position_id": "interns",
+  "title": "Interns",
+  "type": "vol",
+  "summary": "Social work or related field interns providing supervised clinical and case management support.",
+  "responsibilities": "Support case management functions under clinical supervision. Assist with resident programming, intake, and documentation. Complete field placement requirements. Participate in team meetings and training.",
+  "time": "20 hours/week",
+  "reporting_structure": "Client Services / Case Management (Mac Sickler LCSW)",
+  "members_persons": "Lucy; Rebecca",
+  "notes": ""
+ },
+ {
+  "position_id": "medical_teams",
+  "title": "Medical Teams",
+  "type": "vol",
+  "summary": "Volunteer medical professionals providing health services and support to Eden Village residents.",
+  "responsibilities": "Charlene Vigil, RN is the clinical lead for the Eden Village Health Support Services. Provide medical assessment and health support services to residents. Coordinate with case management on health-related needs. Connect residents to healthcare resources. Support health and wellness programming.",
+  "time": "10 hours/week",
+  "reporting_structure": "Client Services / Case Management",
+  "members_persons": "Charlene Vigil RN; Scott Gurley OT, Chase Arenal AEMT, Rita Pasquariello RN, Nancy Lund MT",
+  "notes": ""
+ },
+ {
+  "position_id": "community_engagement",
+  "title": "Director of Community Engagement and Operations",
+  "type": "paid",
+  "summary": "Director-level role overseeing community engagement, volunteer coordination, events, tours, office operations, and community programming.",
+  "responsibilities": "Lead community engagement strategy. Oversee office staff, community store, community meals, tours, event planning, weekend workdays, and IT/data functions. Coordinate volunteers and community partners. Support donor relations and organizational communications including all emails and social media.",
+  "time": "Full-time",
+  "reporting_structure": "Executive Director",
+  "members_persons": "Julia Manuel",
+  "notes": ""
+ },
+ {
+  "position_id": "video_pr",
+  "title": "Video and Public Relations",
+  "type": "paid",
+  "summary": "Contracted team member managing video content creation and public relations for Eden Village.",
+  "responsibilities": "Produce and edit video content for social media, donor communications, and community outreach. Support public relations strategy. Capture community events and resident stories (with consent) to communicate mission impact.",
+  "time": "15 hours/week",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "Will Cooper",
+  "notes": ""
+ },
+ {
+  "position_id": "event_planning",
+  "title": "Event Planning",
+  "type": "vol",
+  "summary": "Board member responsible for planning and executing Eden Village events.",
+  "responsibilities": "Plan and manage fundraising events including The Village Table and other cultivation events. Coordinate logistics, vendors, and volunteers for community events. Support donor relations and community engagement through events.",
+  "time": "Intermittant needs",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "Mackenzie Webber",
+  "notes": ""
+ },
+ {
+  "position_id": "tours",
+  "title": "Tours",
+  "type": "vol",
+  "summary": "Volunteer coordinator for community and donor tours of Eden Village.",
+  "responsibilities": "Lead guided tours of Eden Village for donors, community partners, churches, and prospective supporters. Represent the mission and community with hospitality and care. Coordinate tour scheduling with the office.",
+  "time": "5 hours/week",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "George Elam",
+  "notes": ""
+ },
+ {
+  "position_id": "office_staff",
+  "title": "Office Staff",
+  "type": "vol",
+  "summary": "Volunteer administrative support team managing front desk",
+  "responsibilities": "Manage front desk and visitor sign-in operations. Handle phone and communications. Support organizational administration and scheduling. Assist residents, visitors, and volunteers. Maintain administrative systems and records.",
+  "time": "4 hours/week per member",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "Becky; Dawn; Leslie; George; Tracey; Mike; Kimberlee; Wendy; Katherine; Marlene; Rick",
+  "notes": ""
+ },
+ {
+  "position_id": "community_store",
+  "title": "Community Store",
+  "type": "vol",
+  "summary": "Volunteer team operating the Eden Village community store.",
+  "responsibilities": "Operate the community store for Eden Village residents. Manage inventory, donations, and distribution. Serve residents with hospitality. Coordinate with volunteer management on scheduling.",
+  "time": "20 hours/week for total team",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "Katherine Arnott; Wendy; Goldie; Sandra",
+  "notes": ""
+ },
+ {
+  "position_id": "community_meals",
+  "title": "Community Meals",
+  "type": "vol",
+  "summary": "Volunteer coordinating community meal programs for Eden Village residents.",
+  "responsibilities": "Plan, prepare, and coordinate community meals. Manage food donations, volunteers, and meal scheduling. Ensure nutritious and welcoming meal experiences for residents. Coordinate with community partners and churches for meal support.",
+  "time": "3 hours/week",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "Kim Sweeney",
+  "notes": ""
+ },
+ {
+  "position_id": "weekend_workdays",
+  "title": "Weekend Workdays",
+  "type": "vol",
+  "summary": "Volunteer coordinator for weekend community workdays at Eden Village.",
+  "responsibilities": "Coordinate and lead weekend volunteer workdays. Recruit and manage volunteer groups from churches, businesses, and community organizations. Assign and oversee work projects in coordination with facilities management.",
+  "time": "4 hours/week",
+  "reporting_structure": "Director of Community Engagement and Operations",
+  "members_persons": "Fred Hammond",
+  "notes": ""
+ },
+ {
+  "position_id": "salesforce",
+  "title": "Salesforce Consultant",
+  "type": "paid",
+  "summary": "Contract consultant managing Salesforce CRM implementation and development for Eden Village.",
+  "responsibilities": "Develop and maintain the integrity of Eden Village Salesforce database. Build custom reports, dashboards, and workflows. Train staff on Salesforce use. Support data management and donor/resident tracking needs.",
+  "time": "Contract work",
+  "reporting_structure": "Executive Director and IT and Data Management (Stewart Ochs)",
+  "members_persons": "Premier Success Team",
+  "notes": ""
+ }
+];
+
 let posData = {};
 
 async function loadData(){
+  FALLBACK_ROWS.forEach(r=>{ if(r.position_id) posData[r.position_id] = r; });
   try {
     const resp = await fetch(APPS_SCRIPT_URL);
     if(!resp.ok) throw new Error('Server returned ' + resp.status);
     const rows = await resp.json();
     rows.forEach(r=>{ if(r.position_id) posData[r.position_id] = r; });
-    // Override display types for specific positions
-    if(posData['exec_director']) posData['exec_director'].type = 'vol';
-    if(posData['attorney']) posData['attorney'].type = 'paid';
-
-    buildChart();
   } catch(e){
-    document.getElementById('org-area').innerHTML = `
-      <div class="error-msg">
-        <strong>Could not load job descriptions.</strong><br><br>
-        Check that the Apps Script is deployed and authorized.<br><br>
-        <small>Error: ${e.message}</small>
-      </div>`;
+    console.warn('Google Sheet not reachable; showing built-in org chart data.', e);
   }
+  // Override display types for specific positions
+  if(posData['exec_director']) posData['exec_director'].type = 'vol';
+  if(posData['attorney']) posData['attorney'].type = 'paid';
+  buildChart();
 }
 
 function box(id){
@@ -142,7 +428,16 @@ function box(id){
   </button>`;
 }
 
-function child(id){
+function child(entry){
+  if(Array.isArray(entry)){
+    const [pid, subIds] = entry;
+    return `<div class="sub-branch">
+      ${child(pid)}
+      <div class="connector-v" style="height:10px"></div>
+      <div class="branch-children" style="padding-top:0">${subIds.map(s=>child(s)).join('')}</div>
+    </div>`;
+  }
+  const id = entry;
   const d = posData[id]||{};
   const type = d.type||'vol';
   const title = d.title||id;
@@ -219,10 +514,11 @@ function buildChart(){
       <div class="h-row" style="align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:center">
         ${divCol('dev_officer', ['video_pr'])}
         ${divCol('finance_director')}
-        ${divCol('facilities', ['maintenance','garden','carolina_cleaning'])}
+        ${divCol('office_support')}
+        ${divCol('facilities', [['maintenance_manager',['maintenance']],'garden','carolina_cleaning'])}
         ${divCol('client_services', ['social_workers','interns','medical_teams'])}
         ${divCol('practice_manager')}
-        ${divCol('community_engagement', ['event_planning','tours','office_staff','community_store','community_meals','weekend_workdays','it_data','salesforce'])}
+        ${divCol('community_engagement', ['event_planning','tours','office_staff','community_store','community_meals','weekend_workdays','salesforce'])}
       </div>
 
     </div>
