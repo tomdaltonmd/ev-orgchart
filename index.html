@@ -482,12 +482,6 @@ function buildChart(){
             ${f.members_persons ? `<div class="box-name">${f.members_persons.replace(/;/g,' · ')}</div>` : ''}
           </button>
         </div>
-        <div class="division-col">
-          <button class="box box-paid" onclick="openModal('attorney')">
-            <div class="box-title">${a.title||'Attorney'}</div>
-            <div class="box-name">${(a.members_persons||'Dickson McLean; Will Darrough').replace(/;/g,' · ')}</div>
-          </button>
-        </div>
       </div>
       <div class="connector-v"></div>
 
@@ -512,13 +506,14 @@ function buildChart(){
       <div class="connector-v"></div>
 
       <div class="h-row" style="align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:center">
-        ${divCol('dev_officer', ['video_pr'])}
+        ${divCol('attorney')}
+        ${divCol('dev_officer')}
         ${divCol('finance_director')}
         ${divCol('office_support')}
         ${divCol('facilities', [['maintenance_manager',['maintenance']],'garden','carolina_cleaning'])}
         ${divCol('client_services', ['social_workers','interns','medical_teams'])}
         ${divCol('practice_manager')}
-        ${divCol('community_engagement', ['event_planning','tours','office_staff','community_store','community_meals','weekend_workdays','salesforce'])}
+        ${divCol('community_engagement', ['video_pr','event_planning','tours','office_staff','community_store','community_meals','weekend_workdays','salesforce'])}
       </div>
 
     </div>
